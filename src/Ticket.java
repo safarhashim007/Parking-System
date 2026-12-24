@@ -50,7 +50,10 @@ public class Ticket {
         return base + extra;
     }
 
-    public void markExit() { this.exitTime = LocalDateTime.now(); }
+    public void markExit() { markExit(LocalDateTime.now()); }
+
+    // Explicit clock value supports deterministic billing tests.
+    void markExit(LocalDateTime time) { this.exitTime = time; }
 
     // For saving to file — a simple CSV line
     public String toFileString() {

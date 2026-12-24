@@ -9,9 +9,12 @@ public class ParkingLot {
     private final boolean[] twSlots = new boolean[TW_CAPACITY];
     private final boolean[] fwSlots = new boolean[FW_CAPACITY];
     private final Map<String, Ticket> activeTickets = new HashMap<>();
-    private final ParkingDatabase database = new ParkingDatabase();
+    private final ParkingDatabase database;
 
-    public ParkingLot() {
+    public ParkingLot() { this(new ParkingDatabase()); }
+
+    ParkingLot(ParkingDatabase database) {
+        this.database = database;
         for (Ticket ticket : database.loadActiveTickets()) {
             activeTickets.put(ticket.getVehicle().getVehicleNumber(), ticket);
             slotsFor(ticket.getVehicle())[ticket.getSlotNumber() - 1] = true;

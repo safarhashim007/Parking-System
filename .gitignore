@@ -32,3 +32,10 @@ parking.db
 parking_data.txt
 parking_log.txt
 out/
+
+.idea/
+*.iml
+*.jar
+*.class
+target/
+parking.db-*

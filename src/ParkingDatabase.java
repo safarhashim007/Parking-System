@@ -1,4 +1,5 @@
 import java.sql.*;
+import java.nio.file.Path;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -6,18 +7,21 @@ import java.util.List;
 
 /** SQLite persistence for active tickets, completed transactions, and monthly passes. */
 public class ParkingDatabase {
-    private static final String URL = "jdbc:sqlite:parking.db";
+    private final String url;
 
-    public ParkingDatabase() {
+    public ParkingDatabase() { this(Path.of("parking.db")); }
+
+    ParkingDatabase(Path file) {
+        url = "jdbc:sqlite:" + file.toAbsolutePath();
         try {
             Class.forName("org.sqlite.JDBC");
             createTables();
         } catch (ClassNotFoundException e) {
-            throw new IllegalStateException("SQLite driver is missing. Add lib/sqlite-jdbc-3.50.3.0.jar to the classpath.", e);
+            throw new IllegalStateException("SQLite driver is missing. Build and run with Maven to resolve the driver.", e);
         }
     }
 
-    private Connection connect() throws SQLException { return DriverManager.getConnection(URL); }
+    private Connection connect() throws SQLException { return DriverManager.getConnection(url); }
 
     private void createTables() {
         String active = "CREATE TABLE IF NOT EXISTS active_tickets (ticket_id TEXT PRIMARY KEY, vehicle_type TEXT NOT NULL, vehicle_number TEXT UNIQUE NOT NULL, owner_name TEXT NOT NULL, slot_number INTEGER NOT NULL, entry_time TEXT NOT NULL, monthly_pass INTEGER NOT NULL)";
