@@ -31,36 +31,36 @@ Paper registers at a busy lot lead to double-allocated slots, billing disputes a
 | Two-wheeler | Rs. 10 | Rs. 5 |
 | Four-wheeler | Rs. 20 | Rs. 10 |
 
-Billing rounds partial hours up, and the minimum charge is one hour. Monthly-pass vehicles are charged nothing.
+Billing uses elapsed whole minutes, rounds up to hours, and charges at least one hour. Monthly-pass vehicles are charged nothing.
 
 ## Requirements
 
 - JDK 17 or newer
-- The SQLite JDBC driver, included in `lib/sqlite-jdbc-3.50.3.0.jar`
+- Maven 3.9+ (downloads SQLite JDBC and test dependencies automatically)
 
 ## Build and run
 
 From the project root:
 
 ```bash
-javac -cp "lib/sqlite-jdbc-3.50.3.0.jar" -d out src/*.java
+mvn test
 ```
 
 Desktop app:
 
 ```bash
-java -cp "out:lib/sqlite-jdbc-3.50.3.0.jar" ParkingApp
+mvn compile exec:java -Dexec.mainClass=ParkingApp
 ```
 
 Console version:
 
 ```bash
-java -cp "out:lib/sqlite-jdbc-3.50.3.0.jar" Main
+mvn compile exec:java -Dexec.mainClass=Main
 ```
 
-On Windows, use `;` instead of `:` in the classpath, for example `out;lib\sqlite-jdbc-3.50.3.0.jar`.
+The same Maven commands work on Windows, macOS and Linux.
 
-The database file `parking.db` is created in the directory you run the program from. Delete it to reset all data.
+The database file `parking.db` is created in the directory you run the program from. Back up this file before resetting or replacing it.
 
 ## Using the desktop app
 
@@ -90,27 +90,27 @@ src/
   TwoWheeler.java       Rates for two-wheelers
   FourWheeler.java      Rates for four-wheelers
   RevenueReport.java    Record holding the admin report figures
-lib/                    SQLite JDBC driver
+tests/                  JUnit billing and slot allocation tests
+pom.xml                 Maven build and dependencies
 assets/screenshots/     Images used in this README
 ```
 
 ## Design notes
 
 - **Object-oriented model.** `Vehicle` is abstract. `TwoWheeler` and `FourWheeler` extend it and supply their own rates, so `Ticket` calculates a bill without checking the vehicle type.
-- **Persistence.** `ParkingDatabase` holds three tables: `active_tickets`, `transactions` and `monthly_passes`. All queries use `PreparedStatement`. Checkout moves a ticket from `active_tickets` to `transactions` in one transaction, with rollback on failure.
+- **Persistence.** `ParkingDatabase` holds three tables: `active_tickets`, `transactions` and `monthly_passes`. Queries with user-supplied values use `PreparedStatement`. Checkout moves a ticket from `active_tickets` to `transactions` in one transaction, with rollback on failure.
 - **Separation.** `ParkingLot` owns the rules and in-memory slot state. Both `Main` and `ParkingApp` use it, so the console and the desktop app behave the same way.
 
 ## Known limitations
 
 - Single user on a single machine. There is no locking, so two instances sharing one `parking.db` can conflict.
 - Slot counts and rates are constants in the source, not configuration.
-- No automated tests yet.
+- Automated tests cover billing and basic slot allocation with isolated temporary databases; GUI and concurrent access are not tested.
 - No login or roles for the admin report.
 - Reports cannot be exported.
 
 ## Possible next steps
 
-- Unit tests for charge calculation and slot allocation
 - Configurable capacity and rates
 - Admin login
 - CSV or PDF export of reports
